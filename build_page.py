@@ -293,17 +293,16 @@ def build():
 
     # ---------------------------------------------------------------- EX 9
     B.append(h2("🔁 EXERCISE 9 — Present Perfect: Never & Ever", "pink"))
-    B.append(callout(["Complete each sentence with never or ever."]))
-    B.append(callout([rt("never", bold=True), rt(" · "), rt("ever", bold=True)], icon="📦", color="blue_background"))
+    B.append(callout(["Complete each sentence with have or has, never or ever, and the verb in parentheses."]))
     B += numbered([
-        ["I have ", gap(), " seen a shiny creature in this forest."],
-        ["Have you ", gap(), " battled a gym leader?"],
-        ["She has ", gap(), " lost a battle with her best creature."],
-        ["Have they ", gap(), " visited the Indigo Plateau?"],
-        ["My brother has ", gap(), " caught a legendary creature."],
-        ["Have you ", gap(), " tried a berry from that tree?"],
-        ["We have ", gap(), " seen a creature evolve so fast."],
-        ["Has he ", gap(), " won a badge in another region?"],
+        ["I ", gap(), " a shiny creature in this forest. (never / see)"],
+        ["This is the best battle I ", gap(), " in my life. (ever / see)"],
+        ["He ", gap(), " a battle with his best creature. (never / lose)"],
+        ["That is the strangest creature she ", gap(), " in the forest. (ever / catch)"],
+        ["They ", gap(), " the Indigo Plateau. (never / visit)"],
+        ["It is the best strategy we ", gap(), " in a final. (ever / use)"],
+        ["My brother ", gap(), " a legendary creature. (never / catch)"],
+        ["That is the fastest creature they ", gap(), " in the academy. (ever / train)"],
     ])
 
     # ---------------------------------------------------------------- GAMES
