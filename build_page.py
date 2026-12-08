@@ -291,6 +291,21 @@ def build():
     for i, s in enumerate(mistakes, 1):
         B.append(p([rt(f"{i}. ", bold=True), rt(s), rt("  ➡  "), gap()]))
 
+    # ---------------------------------------------------------------- EX 9
+    B.append(h2("🔁 EXERCISE 9 — Present Perfect: Never & Ever", "pink"))
+    B.append(callout(["Complete each sentence with never or ever."]))
+    B.append(callout([rt("never", bold=True), rt(" · "), rt("ever", bold=True)], icon="📦", color="blue_background"))
+    B += numbered([
+        ["I have ", gap(), " seen a shiny creature in this forest."],
+        ["Have you ", gap(), " battled a gym leader?"],
+        ["She has ", gap(), " lost a battle with her best creature."],
+        ["Have they ", gap(), " visited the Indigo Plateau?"],
+        ["My brother has ", gap(), " caught a legendary creature."],
+        ["Have you ", gap(), " tried a berry from that tree?"],
+        ["We have ", gap(), " seen a creature evolve so fast."],
+        ["Has he ", gap(), " won a badge in another region?"],
+    ])
+
     # ---------------------------------------------------------------- GAMES
     B.append(h2("🎮 GAME ZONE — Past Participle Arena", "purple"))
     B.append(callout([
