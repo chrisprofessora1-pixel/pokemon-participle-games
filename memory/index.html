@@ -1,0 +1,472 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Participle Pairs · Memory Game</title>
+<style>
+  :root{
+    --bg:#070d1c;
+    --bg2:#0d1730;
+    --panel:#101d38;
+    --panel2:#16264a;
+    --ink:#eaf2ff;
+    --muted:#8fa6c9;
+    --yellow:#ffd23f;
+    --blue:#3ea6ff;
+    --red:#ff4d5e;
+    --green:#28d17c;
+    --violet:#a06bff;
+    --line:rgba(120,160,220,.18);
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{height:100%}
+  body{
+    margin:0;
+    font-family:"Trebuchet MS",-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;
+    color:var(--ink);
+    background:
+      radial-gradient(1100px 600px at 8% -10%, rgba(62,166,255,.18), transparent 60%),
+      radial-gradient(900px 500px at 105% 5%, rgba(255,77,94,.14), transparent 60%),
+      radial-gradient(800px 500px at 50% 120%, rgba(255,210,63,.10), transparent 60%),
+      var(--bg);
+    min-height:100%;
+    display:flex;
+    align-items:flex-start;
+    justify-content:center;
+    padding:14px 12px 28px;
+  }
+  body::before{
+    content:"";
+    position:fixed;inset:0;pointer-events:none;
+    background-image:linear-gradient(rgba(120,170,255,.05) 1px,transparent 1px),
+                     linear-gradient(90deg,rgba(120,170,255,.05) 1px,transparent 1px);
+    background-size:42px 42px;
+    mask-image:radial-gradient(ellipse at 50% 25%,#000 25%,transparent 82%);
+    -webkit-mask-image:radial-gradient(ellipse at 50% 25%,#000 25%,transparent 82%);
+  }
+  .shell{width:100%;max-width:560px;position:relative;z-index:1}
+
+  .hud{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:10px}
+  .logo{
+    font-weight:900;letter-spacing:.13em;font-size:11px;text-transform:uppercase;
+    color:var(--yellow);border:2px solid rgba(255,210,63,.4);
+    padding:6px 10px;border-radius:999px;background:rgba(255,210,63,.08);
+  }
+  .hud .spacer{flex:1}
+  .chip{
+    font-size:11px;font-weight:800;letter-spacing:.04em;
+    padding:6px 9px;border-radius:999px;border:1px solid var(--line);
+    background:rgba(255,255,255,.04);color:var(--muted);
+    font-variant-numeric:tabular-nums;
+  }
+  .chip b{color:var(--ink)}
+
+  .panel{
+    background:linear-gradient(180deg,rgba(22,38,74,.94),rgba(12,22,44,.97));
+    border:1px solid var(--line);
+    border-radius:20px;
+    padding:14px;
+    box-shadow:0 24px 60px rgba(0,0,0,.45), inset 0 1px 0 rgba(255,255,255,.06);
+  }
+  .intro{display:flex;align-items:center;gap:10px;margin-bottom:10px}
+  .intro .mon{
+    width:42px;height:42px;flex:none;border-radius:50%;
+    display:grid;place-items:center;font-size:22px;
+    background:radial-gradient(circle at 35% 30%,#2b4577,#12203c);
+    border:2px solid rgba(255,210,63,.35);
+    box-shadow:0 0 18px rgba(255,210,63,.18);
+  }
+  .intro h1{
+    margin:0;font-size:clamp(18px,4.6vw,22px);line-height:1.1;
+    text-transform:uppercase;letter-spacing:.04em;
+  }
+  .intro h1 span{color:var(--yellow)}
+  .intro p{margin:2px 0 0;font-size:12px;color:var(--muted);font-weight:700;line-height:1.35}
+
+  .board{
+    display:grid;
+    grid-template-columns:repeat(4,minmax(0,1fr));
+    gap:8px;
+    perspective:900px;
+  }
+  .card{
+    position:relative;aspect-ratio:3/4;border:0;padding:0;background:none;
+    cursor:pointer;border-radius:12px;touch-action:manipulation;
+    transition:transform .08s;
+  }
+  .card:active{transform:scale(.96)}
+  .card:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+  .inner{
+    position:absolute;inset:0;transform-style:preserve-3d;
+    transition:transform .42s cubic-bezier(.2,.8,.3,1);
+    border-radius:12px;
+  }
+  .card.flipped .inner{transform:rotateY(180deg)}
+  .face{
+    position:absolute;inset:0;border-radius:12px;
+    backface-visibility:hidden;-webkit-backface-visibility:hidden;
+    display:flex;flex-direction:column;align-items:center;justify-content:center;
+    gap:2px;overflow:hidden;
+  }
+  .back{
+    background:linear-gradient(160deg,#2a3f6b,#16264a 55%,#101c36);
+    border:2px solid rgba(140,180,240,.28);
+    box-shadow:inset 0 0 22px rgba(62,166,255,.18), 0 4px 0 rgba(0,0,0,.35);
+  }
+  .ball{
+    width:44%;aspect-ratio:1;border-radius:50%;
+    background:linear-gradient(#ff4d5e 0 46%,#101827 46% 54%,#f3f7ff 54% 100%);
+    border:2px solid #0a1120;
+    box-shadow:0 0 12px rgba(255,77,94,.35), inset 0 -3px 6px rgba(0,0,0,.28);
+    position:relative;
+  }
+  .ball::before{
+    content:"";position:absolute;inset:0;margin:auto;width:32%;aspect-ratio:1;
+    background:#f3f7ff;border:2px solid #0a1120;border-radius:50%;
+  }
+  .ball::after{
+    content:"";position:absolute;inset:0;margin:auto;width:12%;aspect-ratio:1;
+    background:#8fa6c9;border-radius:50%;
+  }
+  .front{
+    transform:rotateY(180deg);
+    background:linear-gradient(180deg,#f7fbff,#dfe9fa);
+    border:2px solid #9fb4d8;
+    color:#101c36;
+    padding:4px;
+    text-align:center;
+    box-shadow:inset 0 -4px 0 rgba(16,28,54,.08);
+  }
+  .front small{
+    font-size:8px;font-weight:900;letter-spacing:.1em;text-transform:uppercase;
+    color:#6a7fa6;line-height:1;
+  }
+  .front b{
+    font-size:clamp(12px,3.4vw,17px);font-weight:900;line-height:1.05;word-break:break-word;
+  }
+  .card[data-face="base"] .front{border-color:#7fb6f2;box-shadow:inset 0 -4px 0 rgba(62,166,255,.22)}
+  .card[data-face="part"] .front{border-color:#e8bf4a;box-shadow:inset 0 -4px 0 rgba(255,210,63,.28)}
+  .card[data-face="part"] .front small{color:#9a7a12}
+  .card.matched{pointer-events:none}
+  .card.matched .front{
+    background:linear-gradient(180deg,#ddffe9,#bdf7d2);
+    border-color:var(--green);
+    box-shadow:0 0 16px rgba(40,209,124,.55), inset 0 -4px 0 rgba(40,209,124,.22);
+    animation:pulseok .5s ease;
+  }
+  @keyframes pulseok{50%{transform:rotateY(180deg) scale(1.08)}}
+  .card.wrong .front{
+    background:linear-gradient(180deg,#ffe4e7,#ffd0d6);
+    border-color:var(--red);
+    animation:shake .35s ease;
+  }
+  @keyframes shake{25%{transform:rotateY(180deg) translateX(-5px)}75%{transform:rotateY(180deg) translateX(5px)}}
+
+  .foot{display:flex;align-items:center;gap:8px;margin-top:11px;flex-wrap:wrap}
+  .foot .note{font-size:10.5px;color:var(--muted);font-weight:700;line-height:1.3;flex:1;min-width:130px}
+  .btn{
+    font-family:inherit;font-weight:900;font-size:13px;letter-spacing:.03em;
+    border-radius:11px;border:0;cursor:pointer;padding:10px 14px;
+    background:linear-gradient(180deg,#ffd23f,#f0b400);color:#231a00;
+    box-shadow:0 4px 0 #b98600, 0 8px 18px rgba(255,210,63,.18);
+    transition:transform .07s,box-shadow .07s;
+  }
+  .btn:active{transform:translateY(3px);box-shadow:0 1px 0 #b98600}
+  .btn.ghost{
+    background:rgba(255,255,255,.06);color:var(--ink);
+    border:1px solid var(--line);box-shadow:none;padding:9px 12px;font-size:12px;
+  }
+  .btn.ghost:active{transform:translateY(1px)}
+
+  .toast{
+    position:fixed;left:50%;bottom:20px;transform:translate(-50%,20px);
+    background:rgba(9,17,33,.95);border:1px solid var(--line);
+    color:var(--ink);font-weight:800;font-size:13px;
+    padding:9px 14px;border-radius:999px;opacity:0;pointer-events:none;
+    transition:opacity .2s,transform .2s;z-index:40;
+    box-shadow:0 10px 30px rgba(0,0,0,.5);
+  }
+  .toast.show{opacity:1;transform:translate(-50%,0)}
+
+  .win{text-align:center;padding:4px 2px 2px;animation:popin .4s cubic-bezier(.2,1.5,.5,1)}
+  .win .rank{font-size:10px;font-weight:900;letter-spacing:.22em;text-transform:uppercase;color:var(--yellow)}
+  .win h2{margin:4px 0 2px;font-size:clamp(20px,5vw,26px);text-transform:uppercase;letter-spacing:.03em}
+  .win .score{font-size:44px;font-weight:900;line-height:1;margin:2px 0 2px;font-variant-numeric:tabular-nums}
+  .win .score small{font-size:15px;color:var(--muted)}
+  .win p{margin:4px auto 12px;max-width:330px;font-size:12px;color:var(--muted);font-weight:700;line-height:1.45}
+  .win .stars{font-size:24px;letter-spacing:4px;margin:2px 0 4px}
+  .win .stars i{font-style:normal;filter:grayscale(1);opacity:.25}
+  .win .stars i.on{filter:none;opacity:1;text-shadow:0 0 12px rgba(255,210,63,.65)}
+  .win .actions{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}
+  @keyframes popin{from{transform:scale(.8);opacity:0}to{transform:scale(1);opacity:1}}
+
+  .confetti{position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:50}
+  .confetti i{
+    position:absolute;top:-14px;width:8px;height:13px;border-radius:2px;
+    animation:fall linear forwards;
+  }
+  @keyframes fall{to{transform:translateY(105vh) rotate(520deg);opacity:.9}}
+
+  @media (max-width:420px){
+    .panel{padding:11px}
+    .board{gap:6px}
+    .front b{font-size:12px}
+  }
+</style>
+</head>
+<body>
+<div class="shell">
+  <div class="hud">
+    <span class="logo">Participle Pairs</span>
+    <span class="spacer"></span>
+    <span class="chip">Pairs <b id="pairs">0/8</b></span>
+    <span class="chip">Moves <b id="moves">0</b></span>
+    <span class="chip">Time <b id="time">0:00</b></span>
+  </div>
+
+  <section class="panel">
+    <div class="intro">
+      <div class="mon">⚡</div>
+      <div>
+        <h1>Match the <span>Verb</span> with Its Participle</h1>
+        <p>Flip two cards. Blue cards are base verbs. Yellow cards are past participles. Catch all 8 pairs.</p>
+      </div>
+    </div>
+
+    <div class="board" id="board" aria-label="Memory game board"></div>
+
+    <div class="win" id="win" hidden>
+      <div class="rank" id="rank">Trainer</div>
+      <h2 id="winTitle">All Pairs Caught!</h2>
+      <div class="stars" id="stars"><i>★</i><i>★</i><i>★</i></div>
+      <div class="score" id="finalScore">0 <small>moves</small></div>
+      <p id="winNote"></p>
+      <div class="actions">
+        <button class="btn" id="again">Play Again</button>
+        <button class="btn ghost" id="study">Review the 8 Pairs</button>
+      </div>
+    </div>
+
+    <div class="foot" id="foot">
+      <span class="note" id="hint">Tip: say the verb and the participle out loud when you flip a pair.</span>
+      <button class="btn ghost" id="restart">Restart</button>
+    </div>
+  </section>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+(function(){
+  var PAIRS = [
+    ["be","been"],
+    ["go","gone"],
+    ["see","seen"],
+    ["eat","eaten"],
+    ["take","taken"],
+    ["write","written"],
+    ["win","won"],
+    ["catch","caught"]
+  ];
+  var TOTAL = PAIRS.length;
+
+  var board = document.getElementById("board");
+  var winBox = document.getElementById("win");
+  var foot = document.getElementById("foot");
+  var movesEl = document.getElementById("moves");
+  var pairsEl = document.getElementById("pairs");
+  var timeEl = document.getElementById("time");
+  var toastEl = document.getElementById("toast");
+  var hintEl = document.getElementById("hint");
+
+  var deck = [];
+  var first = null;
+  var second = null;
+  var lock = false;
+  var moves = 0;
+  var matched = 0;
+  var timer = null;
+  var seconds = 0;
+  var started = false;
+
+  function shuffle(a){
+    for(var i=a.length-1;i>0;i--){
+      var j = Math.floor(Math.random()*(i+1));
+      var t = a[i]; a[i] = a[j]; a[j] = t;
+    }
+    return a;
+  }
+
+  function buildDeck(){
+    deck = [];
+    PAIRS.forEach(function(pair, idx){
+      deck.push({key:idx, face:"base", label:pair[0]});
+      deck.push({key:idx, face:"part", label:pair[1]});
+    });
+    shuffle(deck);
+  }
+
+  function cardHTML(card){
+    return '<span class="inner">' +
+      '<span class="face back"><span class="ball"></span></span>' +
+      '<span class="face front"><small>' + (card.face === "base" ? "Base Verb" : "Participle") + '</small><b>' + card.label + '</b></span>' +
+      '</span>';
+  }
+
+  function render(){
+    board.innerHTML = "";
+    deck.forEach(function(card, i){
+      var b = document.createElement("button");
+      b.className = "card";
+      b.type = "button";
+      b.dataset.key = card.key;
+      b.dataset.face = card.face;
+      b.dataset.i = i;
+      b.setAttribute("aria-label", "Card " + (i+1));
+      b.innerHTML = cardHTML(card);
+      b.addEventListener("click", function(){ flip(b); });
+      board.appendChild(b);
+    });
+  }
+
+  function startTimer(){
+    if(started) return;
+    started = true;
+    timer = setInterval(function(){
+      seconds++;
+      var m = Math.floor(seconds/60);
+      var s = seconds % 60;
+      timeEl.textContent = m + ":" + (s<10?"0":"") + s;
+    }, 1000);
+  }
+
+  function flip(card){
+    if(lock || card.classList.contains("flipped") || card.classList.contains("matched")) return;
+    startTimer();
+    card.classList.add("flipped");
+    beep(520, .05, "triangle", .03);
+
+    if(!first){ first = card; return; }
+
+    second = card;
+    moves++;
+    movesEl.textContent = moves;
+    lock = true;
+
+    if(first.dataset.key === second.dataset.key){
+      setTimeout(function(){
+        first.classList.add("matched");
+        second.classList.add("matched");
+        beep(880, .09, "sine", .05);
+        matched++;
+        pairsEl.textContent = matched + "/" + TOTAL;
+        first = second = null;
+        lock = false;
+        if(matched === TOTAL) finish();
+      }, 320);
+    } else {
+      first.classList.add("wrong");
+      second.classList.add("wrong");
+      beep(170, .12, "sawtooth", .03);
+      setTimeout(function(){
+        first.classList.remove("flipped","wrong");
+        second.classList.remove("flipped","wrong");
+        first = second = null;
+        lock = false;
+      }, 760);
+    }
+  }
+
+  function finish(){
+    clearInterval(timer);
+    setTimeout(function(){
+      board.style.display = "none";
+      foot.style.display = "none";
+      winBox.hidden = false;
+      var score = Math.max(0, 120 - moves * 6 - seconds);
+      var stars = moves <= 11 ? 3 : moves <= 16 ? 2 : 1;
+      document.getElementById("finalScore").innerHTML = moves + " <small>moves</small> · " + timeEl.textContent;
+      document.getElementById("rank").textContent = stars === 3 ? "Champion Rank" : stars === 2 ? "Gym Leader Rank" : "Trainer Rank";
+      document.getElementById("winTitle").textContent = stars === 3 ? "Perfect Memory!" : "All Pairs Caught!";
+      var starEls = document.querySelectorAll("#stars i");
+      for(var i=0;i<starEls.length;i++){ if(i<stars) starEls[i].classList.add("on"); }
+      document.getElementById("winNote").textContent = stars === 3
+        ? "You know these participles fast. Try again and beat your move count."
+        : "Good work. Read the eight pairs below once more, then play again to lock them in.";
+      confetti();
+      beep(660, .09, "sine", .05);
+      setTimeout(function(){ beep(880, .12, "sine", .05); }, 120);
+    }, 420);
+  }
+
+  function reset(){
+    clearInterval(timer);
+    timer = null; seconds = 0; moves = 0; matched = 0; started = false;
+    first = second = null; lock = false;
+    movesEl.textContent = "0";
+    pairsEl.textContent = "0/" + TOTAL;
+    timeEl.textContent = "0:00";
+    winBox.hidden = true;
+    board.style.display = "";
+    foot.style.display = "";
+    var stars = document.querySelectorAll("#stars i");
+    for(var i=0;i<stars.length;i++) stars[i].classList.remove("on");
+    hintEl.textContent = "Tip: say the verb and the participle out loud when you flip a pair.";
+    buildDeck();
+    render();
+  }
+
+  function toast(msg){
+    toastEl.textContent = msg;
+    toastEl.classList.add("show");
+    clearTimeout(toast._t);
+    toast._t = setTimeout(function(){ toastEl.classList.remove("show"); }, 1600);
+  }
+
+  function confetti(){
+    var wrap = document.createElement("div");
+    wrap.className = "confetti";
+    var colors = ["#ffd23f","#3ea6ff","#ff4d5e","#28d17c","#a06bff"];
+    for(var i=0;i<50;i++){
+      var s = document.createElement("i");
+      s.style.left = (Math.random()*100) + "%";
+      s.style.background = colors[i%colors.length];
+      s.style.animationDuration = (1.4 + Math.random()*1.4) + "s";
+      s.style.animationDelay = (Math.random()*.4) + "s";
+      wrap.appendChild(s);
+    }
+    document.body.appendChild(wrap);
+    setTimeout(function(){ wrap.remove(); }, 3200);
+  }
+
+  var audioCtx = null;
+  function beep(freq, dur, type, vol){
+    try{
+      if(!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      var o = audioCtx.createOscillator();
+      var g = audioCtx.createGain();
+      o.type = type || "sine";
+      o.frequency.value = freq;
+      g.gain.value = vol || .04;
+      o.connect(g); g.connect(audioCtx.destination);
+      var t = audioCtx.currentTime;
+      g.gain.setValueAtTime(g.gain.value, t);
+      g.gain.exponentialRampToValueAtTime(.0001, t + dur);
+      o.start(t); o.stop(t + dur + .02);
+    }catch(e){}
+  }
+
+  document.getElementById("again").addEventListener("click", reset);
+  document.getElementById("restart").addEventListener("click", function(){ reset(); toast("New deck. Go!"); });
+  document.getElementById("study").addEventListener("click", function(){
+    hintEl.textContent = "be → been · go → gone · see → seen · eat → eaten · take → taken · write → written · win → won · catch → caught";
+    reset();
+    toast("Study the tip below the board, then play again.");
+  });
+
+  reset();
+})();
+</script>
+</body>
+</html>

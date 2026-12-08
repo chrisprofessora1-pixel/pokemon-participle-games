@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Past Participle Arena</title>
+<style>
+  :root{
+    --bg:#070d1c;--ink:#eaf2ff;--muted:#93a9cc;--yellow:#ffd23f;--blue:#3ea6ff;--red:#ff4d5e;--violet:#a06bff;--line:rgba(120,160,220,.2);
+  }
+  *{box-sizing:border-box}
+  body{
+    margin:0;min-height:100%;color:var(--ink);
+    font-family:"Trebuchet MS",-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;
+    background:radial-gradient(1000px 600px at 10% -10%,rgba(62,166,255,.18),transparent 60%),
+               radial-gradient(900px 600px at 110% 0%,rgba(255,77,94,.14),transparent 60%),
+               var(--bg);
+    display:flex;justify-content:center;padding:18px 14px 40px;
+  }
+  .shell{width:100%;max-width:680px}
+  .hero{position:relative;border-radius:22px;overflow:hidden;border:1px solid var(--line);box-shadow:0 30px 70px rgba(0,0,0,.5)}
+  .hero img{width:100%;display:block;aspect-ratio:16/8;object-fit:cover;object-position:50% 28%}
+  .hero .shade{position:absolute;inset:0;background:linear-gradient(180deg,transparent 30%,rgba(7,13,28,.92) 100%)}
+  .hero .copy{position:absolute;left:18px;right:18px;bottom:14px}
+  .kicker{font-size:10px;font-weight:900;letter-spacing:.22em;text-transform:uppercase;color:var(--yellow)}
+  h1{margin:3px 0 2px;font-size:clamp(24px,6vw,34px);line-height:1.02;text-transform:uppercase;letter-spacing:.02em}
+  h1 span{color:var(--yellow)}
+  .hero p{margin:0;font-size:12.5px;font-weight:700;color:#c6d5ee;max-width:450px;line-height:1.4}
+  .games{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:14px}
+  .game{
+    display:block;text-decoration:none;color:inherit;border-radius:18px;padding:16px;
+    border:1px solid var(--line);
+    background:linear-gradient(180deg,rgba(22,38,74,.95),rgba(12,22,44,.98));
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.06);
+    transition:transform .12s,border-color .12s;
+  }
+  .game:hover{transform:translateY(-2px);border-color:rgba(255,210,63,.45)}
+  .game .ico{
+    width:46px;height:46px;border-radius:13px;display:grid;place-items:center;font-size:23px;
+    background:rgba(62,166,255,.12);border:1px solid rgba(62,166,255,.35);margin-bottom:9px;
+  }
+  .game:nth-child(2) .ico{background:rgba(160,107,255,.12);border-color:rgba(160,107,255,.4)}
+  .game h2{margin:0 0 3px;font-size:15.5px;letter-spacing:.02em;text-transform:uppercase}
+  .game p{margin:0 0 10px;font-size:11.5px;color:var(--muted);font-weight:700;line-height:1.4}
+  .go{font-size:11px;font-weight:900;letter-spacing:.09em;text-transform:uppercase;color:var(--yellow)}
+  .foot{margin-top:14px;display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+  .pill{font-size:10.5px;font-weight:800;color:var(--muted);border:1px solid var(--line);border-radius:999px;padding:5px 9px}
+  @media (max-width:520px){.games{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<div class="shell">
+  <div class="hero">
+    <img src="img/hero.jpg" alt="Young trainer in a night stadium">
+    <div class="shade"></div>
+    <div class="copy">
+      <div class="kicker">Past Participle Arena</div>
+      <h1>Train Your <span>Participles</span></h1>
+      <p>Two quick games for the English exam. Catch the pairs, then win the battle. Best played on a phone or in full screen.</p>
+    </div>
+  </div>
+
+  <div class="games">
+    <a class="game" href="memory/">
+      <div class="ico">🃏</div>
+      <h2>Participle Pairs</h2>
+      <p>Flip the cards and match each base verb with its past participle. 8 pairs, one timer.</p>
+      <span class="go">Play memory ➡</span>
+    </a>
+    <a class="game" href="battle/">
+      <div class="ico">⚔️</div>
+      <h2>Participle Battle</h2>
+      <p>Answer 12 questions, build a streak and take down the rival. Wrong answer, you lose HP.</p>
+      <span class="go">Start battle ➡</span>
+    </a>
+  </div>
+
+  <div class="foot">
+    <span class="pill">A2 English</span>
+    <span class="pill">Past participles</span>
+    <span class="pill">Present perfect prep</span>
+  </div>
+</div>
+</body>
+</html>
